@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=0.81, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Таблица IPA (English)</title>
+  <link rel="stylesheet" href="styles.css?v=212">
+  <link rel="stylesheet" href="dist/app.css">
+  <script>
+    (function () {
+      try {
+        var hp = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+        var sp = new URLSearchParams(location.search);
+        var prefs = {};
+        try { prefs = JSON.parse(localStorage.getItem("ipa_ui_prefs") || "{}") || {}; } catch (e) {}
+        var lang = hp.get("lang") || sp.get("lang") || prefs.lang || "ru";
+        lang = lang === "en" ? "en" : "ru";
+        document.documentElement.lang = lang;
+        var acc = hp.get("accent") || sp.get("accent") || prefs.accent || "us";
+        var scope = hp.get("scope") || sp.get("scope") || prefs.scope || (acc === "uk" ? "en-uk" : "en-us");
+        if (scope === "en") scope = acc === "uk" ? "en-uk" : "en-us";
+        var speed = String(hp.get("speed") || sp.get("speed") || prefs.speed || "1");
+        var trans = (hp.get("trans") || sp.get("trans") || prefs.trans || "broad") === "narrow" ? "narrow" : "broad";
+        var q = (hp.get("q") || sp.get("q") || "").trim();
+        var ipa = (hp.get("ipa") || sp.get("ipa") || "").trim();
+        var ilmode = (hp.get("ilmode") || sp.get("ilmode")) === "view" ? "view" : "edit";
+        var g2p = hp.get("g2p") || sp.get("g2p") || "";
+        var pm = localStorage.getItem("ipa_panel_mode") || "sheet";
+        window.__IPA_BOOT = {
+          scope: scope,
+          accent: acc === "uk" ? "uk" : "us",
+          lang: lang,
+          speed: speed,
+          trans: trans,
+          q: q,
+          ipa: ipa,
+          ilmode: ilmode,
+          g2p: g2p,
+          panelMode: (pm === "side" || pm === "below") ? pm : "sheet",
+          hasSound: !!(hp.get("sound") || sp.get("sound")),
+          hasLookup: !!q,
+          showAll: scope === "all"
+        };
+        document.documentElement.dataset.scope = scope;
+        document.documentElement.dataset.panelMode = window.__IPA_BOOT.panelMode;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <script>
+    (function () {
+      var b = window.__IPA_BOOT;
+      if (!b) return;
+      document.body.dataset.scope = b.scope;
+      document.body.dataset.panelMode = b.panelMode;
+      if (b.showAll) document.body.classList.add("show-all");
+      if (b.hasSound) document.body.classList.add("has-sound");
+      if (b.hasLookup) document.body.classList.add("lookup-active");
+    })();
+  </script>
+  <div id="root"></div>
+
+  <script src="data/official-ipa-audio.js?v=2"></script>
+  <script src="data/ipa-sounds.js?v=2"></script>
+  <script src="data/language-sound-sets.js?v=4"></script>
+  <script src="data/translations.js?v=10"></script>
+  <script src="data/seeing-speech-videos.js?v=2"></script>
+  <script src="data/word-examples.js?v=19"></script>
+  <script src="data/articulation-guides.js?v=2"></script>
+  <script src="vendor/codemirror/cm6-il.js?v=5"></script>
+  <script type="module" src="dist/app.js"></script>
+</body>
+</html>
